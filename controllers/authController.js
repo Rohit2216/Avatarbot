@@ -6,6 +6,7 @@ const API_KEY = process.env.API_KEY || "AIzaSyD41lDo6eWv_oDarj4zZnRRKZsu7dmImHo"
 /**
  * Register a new user in Firebase Authentication and create initial user document in Firebase Realtime Database
  */
+
 const registerUser = async (req, res) => {
   const { name, email, password } = req.body;
 
