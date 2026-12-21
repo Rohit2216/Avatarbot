@@ -1037,7 +1037,7 @@ const Boards = () => {
           <button
             onClick={() => setShowModal(true)}
             disabled={loading}
-            className="w-full sm:w-auto bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white px-2 sm:px-4 py-2.5 sm:py-3 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-teal-500/50 hover:shadow-xl hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base font-semibold"
+            className="w-full sm:w-auto bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white px-4 py-2.5 sm:py-3 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-teal-500/50 hover:shadow-xl hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base font-semibold"
           >
             <Plus size={18} className="sm:w-5 sm:h-5" />
             <span>Add New Board</span>
@@ -1076,83 +1076,83 @@ const Boards = () => {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {boards?.map((board) => (
                   <div
                     key={board.id}
-                    className="bg-white rounded-2xl p-3 sm:p-4 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-slate-100"
+                    className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-all duration-200 border border-slate-100"
                   >
-                    <div className="flex flex-col sm:flex-row justify-between items-start gap-3 sm:gap-4 mb-4 sm:mb-6">
-                      <div className="flex-1 min-w-0 w-full">
-                        <h2 className="text-lg sm:text-lg md:text-lg font-semibold text-slate-800 truncate">
+                    <div className="flex justify-between items-start gap-2 mb-3">
+                      <div className="flex-1 min-w-0">
+                        <h2 className="text-base font-semibold text-slate-800 truncate">
                           {board.board_name}
                         </h2>
-                        <p className="text-slate-600 mt-1 text-xs sm:text-sm md:text-base">
+                        <p className="text-slate-500 mt-0.5 text-xs">
                           {board.devices} Total Devices
                         </p>
                       </div>
-                      <div className="flex gap-2 self-end sm:self-start">
+                      <div className="flex gap-1 shrink-0">
                         <button
                           onClick={() => handleEdit(board)}
-                          className="p-2 sm:p-2.5 text-teal-600 hover:bg-teal-50 rounded-lg transition-colors hover:scale-110"
+                          className="p-1.5 text-teal-600 hover:bg-teal-50 rounded-lg transition-colors"
                           title="Edit Board"
                         >
-                          <Edit2 size={18} className="sm:w-5 sm:h-5" />
+                          <Edit2 size={16} />
                         </button>
                         <button
                           onClick={() => handleDelete(board)}
-                          className="p-2 sm:p-2.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors hover:scale-110"
+                          className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                           title="Delete Board"
                         >
-                          <Trash2 size={18} className="sm:w-5 sm:h-5" />
+                          <Trash2 size={16} />
                         </button>
                       </div>
                     </div>
 
                     {/* Device Counts */}
-                    <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
-                      <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 sm:p-4 rounded-xl border border-blue-200 hover:shadow-md transition-all">
-                        <div className="flex items-center gap-2 mb-1 sm:mb-2">
-                          <Zap size={16} className="sm:w-5 sm:h-5 text-blue-600" />
-                          <p className="text-blue-600 text-xs sm:text-sm font-semibold">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="bg-gradient-to-br from-blue-50 to-blue-100 px-3 py-2.5 rounded-lg border border-blue-200">
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <Zap size={14} className="text-blue-600" />
+                          <p className="text-blue-600 text-xs font-semibold">
                             Switches
                           </p>
-                          
                         </div>
-                        <p className="text-2xl sm:text-3xl md:text-4xl font-bold text-blue-700">
+                        <p className="text-lg font-bold text-blue-700">
                           {board.switches}
                         </p>
                       </div>
-                      <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 sm:p-4 rounded-xl border border-green-200 hover:shadow-md transition-all">
-                        <div className="flex items-center gap-2 mb-1 sm:mb-2">
-                          <Wind size={16} className="sm:w-5 sm:h-5 text-green-600" />
-                          <p className="text-green-600 text-xs sm:text-sm font-semibold">
+                      <div className="bg-gradient-to-br from-green-50 to-green-100 px-3 py-2.5 rounded-lg border border-green-200">
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <Wind size={14} className="text-green-600" />
+                          <p className="text-green-600 text-xs font-semibold">
                             Fans
                           </p>
                         </div>
-                        <p className="text-2xl sm:text-3xl md:text-4xl font-bold text-green-700">
+                        <p className="text-lg font-bold text-green-700">
                           {board.fans}
                         </p>
                       </div>
                     </div>
 
                     {/* Device List */}
-                    <div>
-                      <p className="text-slate-600 text-xs sm:text-sm uppercase tracking-wider mb-2 sm:mb-3 font-bold">
-                        Device List
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                        {board.deviceList &&
-                          board.deviceList.map((device, idx) => (
+                    {board.deviceList && board.deviceList.length > 0 && (
+                      <div className="mt-3">
+                        <p className="text-slate-500 text-[11px] uppercase tracking-wider mb-1.5 font-bold">
+                          Device List
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {board.deviceList.map((device, idx) => (
                             <span
                               key={idx}
-                              className="bg-slate-100 hover:bg-slate-200 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-slate-700 text-xs sm:text-sm font-medium transition-all hover:scale-105 cursor-default"
+                              className="bg-slate-100 px-2 py-1 rounded-md text-slate-700 text-xs font-medium cursor-default"
                             >
                               {device}
                             </span>
                           ))}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 ))}
               </div>

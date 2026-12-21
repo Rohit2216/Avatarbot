@@ -84,7 +84,7 @@
 
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Home, Grid, Layers, Zap } from "lucide-react";
+import { Home, Grid, Layers, Zap, AirVent, Blinds } from "lucide-react";
 
 const Sidebar = ({ isOpen, setIsOpen }) => {
   const navigate = useNavigate();
@@ -94,6 +94,10 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     { path: "/", icon: Home, label: "Dashboard" },
     { path: "/boards", icon: Grid, label: "Boards" },
     { path: "/rooms", icon: Layers, label: "Rooms" },
+    { path: "/ac-boards", icon: AirVent, label: "AC Boards" },
+    { path: "/ac-rooms", icon: Layers, label: "AC Rooms" },
+    { path: "/curtain-boards", icon: Blinds, label: "Curtain Boards" },
+    { path: "/curtain-rooms", icon: Layers, label: "Curtain Rooms" },
   ];
 
   return (

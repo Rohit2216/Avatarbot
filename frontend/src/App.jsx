@@ -86,6 +86,10 @@ import Layout from "./layout/Layout";
 import Dashboard from "./pages/Dashboard";
 import Boards from "./pages/Board";
 import Rooms from "./pages/Rooms";
+import AcBoards from "./pages/AcBoards";
+import AcRooms from "./pages/AcRooms";
+import CurtainBoards from "./pages/CurtainBoards";
+import CurtainRooms from "./pages/CurtainRooms";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Setting";
 
@@ -126,6 +130,10 @@ const AppContent = () => {
           <Route path="/" element={<Dashboard />} />
           <Route path="/boards" element={<Boards />} />
           <Route path="/rooms" element={<Rooms />} />
+          <Route path="/ac-boards" element={<AcBoards />} />
+          <Route path="/ac-rooms" element={<AcRooms />} />
+          <Route path="/curtain-boards" element={<CurtainBoards />} />
+          <Route path="/curtain-rooms" element={<CurtainRooms />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
         </Route>

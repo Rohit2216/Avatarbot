@@ -1,84 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
-// // src/context/AuthContext.jsx
-// import React, { createContext, useContext, useState } from 'react';
-// import { Navigate } from 'react-router-dom';
-// import {authApi} from '../api/apiService'
-// const AuthContext = createContext(null);
-
-// export const AuthProvider = ({ children }) => {
-//   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-//     return localStorage.getItem('isAuthenticated') === 'true';
-//   });
-
-//   const [user, setUser] = useState(() => {
-//     const storedUser = localStorage.getItem('user');
-//     return storedUser ? JSON.parse(storedUser) : null;
-//   });
-
-//   const signIn = (credentials) => {
-//     if (credentials.email && credentials.password) {
-//       const userData = { email: credentials.email };
-//       setIsAuthenticated(true);
-//       setUser(userData);
-//       localStorage.setItem('isAuthenticated', 'true');
-//       localStorage.setItem('user', JSON.stringify(userData));
-//       return true;
-//     }
-//     return false;
-//   };
-
-//   const signUp = (userData) => {
-//     if (userData.email && userData.password && userData.name) {
-//       const newUser = { email: userData.email, name: userData.name };
-//       setIsAuthenticated(true);
-//       setUser(newUser);
-//       localStorage.setItem('isAuthenticated', 'true');
-//       localStorage.setItem('user', JSON.stringify(newUser));
-//       return true;
-//     }
-//     return false;
-//   };
-
-//   const signOut = () => {
-//     setIsAuthenticated(false);
-//     setUser(null);
-//     localStorage.removeItem('isAuthenticated');
-//     localStorage.removeItem('user');
-//   };
-
-//   return (
-//     <AuthContext.Provider value={{ isAuthenticated, user, signIn, signUp, signOut }}>
-//       {children}
-//     </AuthContext.Provider>
-//   );
-// };
-
-// // Hook to consume AuthContext
-// export const useAuth = () => {
-//   const context = useContext(AuthContext);
-//   if (!context) throw new Error('useAuth must be used within AuthProvider');
-//   return context;
-// };
-
-// // Protected route wrapper
-// export const ProtectedRoute = ({ children }) => {
-//   const { isAuthenticated } = useAuth();
-//   if (!isAuthenticated) return <Navigate to="/signin" replace />;
-//   return children;
-// };
-
-// // Public route wrapper
-// export const PublicRoute = ({ children }) => {
-//   const { isAuthenticated } = useAuth();
-//   if (isAuthenticated) return <Navigate to="/" replace />;
-//   return children;
-// };
-
-
 // src/context/AuthContext.jsx
 import React, { createContext, useContext, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { authApi } from '../api/apiService'; // ✅ import API service
+import { authApi } from '../api/apiService';
 import { auth } from '../config/firebase';
 import { signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
 
@@ -91,97 +15,112 @@ export const AuthProvider = ({ children }) => {
 
   const [user, setUser] = useState(() => {
     const storedUser = localStorage.getItem('user');
-    return storedUser ? JSON.parse(storedUser) : null;
+    if (storedUser) {
+      try {
+        return JSON.parse(storedUser);
+      } catch {
+        return null;
+      }
+    }
+    const email = localStorage.getItem('email');
+    const name = localStorage.getItem('name');
+    const userId = localStorage.getItem('userId');
+    if (email || userId) {
+      return { email, name, userId };
+    }
+    return null;
   });
 
-  // ✅ Real Login (with backend)
-  // const signIn = async (credentials) => {
-  //   try {
-  //     const response = await authApi.login({
-  //       email: credentials.email,
-  //       password: credentials.password,
-  //     });
+  // ✅ Sign in with Backend + Firebase client sync
+  const signIn = async (credentials) => {
+    try {
+      const response = await authApi.login({
+        email: credentials.email,
+        password: credentials.password,
+      });
 
-  //     const data = response.data;
+      const data = response.data;
 
-  //     // Check success
-  //     if (data && data.token) {
-  //       // Save data to localStorage
-  //       localStorage.setItem('token', data.token);
-  //       localStorage.setItem('isAuthenticated', 'true');
-  //       localStorage.setItem('user', JSON.stringify(data.user || { email: credentials.email }));
+      // Firebase returns idToken
+      if (data && data.idToken) {
+        try {
+          await signInWithEmailAndPassword(auth, credentials.email, credentials.password);
+        } catch (clientAuthErr) {
+          console.warn("Client-side Firebase auth warning:", clientAuthErr.message);
+        }
 
-  //       setIsAuthenticated(true);
-  //       setUser(data.user || { email: credentials.email });
+        const userData = {
+          userId: auth.currentUser?.uid || data.userId,
+          email: credentials.email,
+          name: data.name || auth.currentUser?.displayName || ""
+        };
 
-  //       return true;
-  //     } else {
-  //       console.error('Login failed: Invalid response structure');
-  //       return false;
-  //     }
-  //   } catch (error) {
-  //     console.error('Login error:', error);
-  //     alert(error.message || 'Invalid credentials');
-  //     return false;
-  //   }
-  // };
+        // Save everything to localStorage
+        localStorage.setItem("token", data.idToken);
+        localStorage.setItem("refreshToken", data.refreshToken || "");
+        localStorage.setItem("userId", userData.userId);
+        localStorage.setItem("email", userData.email);
+        localStorage.setItem("name", userData.name);
+        localStorage.setItem("user", JSON.stringify(userData));
+        localStorage.setItem("isAuthenticated", "true");
 
-const signIn = async (credentials) => {
-  try {
-    const response = await authApi.login({
-      email: credentials.email,
-      password: credentials.password,
-    });
+        setIsAuthenticated(true);
+        setUser(userData);
 
-    const data = response.data;
-
-
-    // ✅ Firebase returns idToken, not token
-    if (data && data.idToken) {
-      await signInWithEmailAndPassword(auth, credentials.email, credentials.password);
-
-      // Save everything to localStorage
-      localStorage.setItem("token", data.idToken);
-      localStorage.setItem("refreshToken", data.refreshToken);
-      localStorage.setItem("userId", auth.currentUser?.uid || data.userId);
-      localStorage.setItem("email", credentials.email);
-      localStorage.setItem("isAuthenticated", "true");
-
-      setIsAuthenticated(true);
-      setUser({ userId: auth.currentUser?.uid || data.userId, email: credentials.email });
-
-      console.log("✅ Login success, token saved!");
-      return data; // return full data
-    } else {
-      console.error("❌ Login failed: missing idToken");
+        console.log("✅ Login success, token saved!");
+        return data;
+      } else {
+        console.error("❌ Login failed: missing idToken in response");
+        alert(data?.message || data?.error || "Login failed. Please check credentials.");
+        return null;
+      }
+    } catch (error) {
+      console.error("❌ Login error:", error);
+      const msg =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        error.message ||
+        "Invalid credentials";
+      alert(msg);
       return null;
     }
-  } catch (error) {
-    console.error("❌ Login error:", error);
-    alert(error.response?.data?.message || "Invalid credentials");
-    return null;
-  }
-};
-
-
-  // Dummy signup (you can replace with /register later)
-  const signUp = (userData) => {
-    if (userData.email && userData.password && userData.name) {
-      const newUser = { email: userData.email, name: userData.name };
-      setIsAuthenticated(true);
-      setUser(newUser);
-      localStorage.setItem('isAuthenticated', 'true');
-      localStorage.setItem('user', JSON.stringify(newUser));
-      return true;
-    }
-    return false;
   };
 
+  // ✅ Register a new user with Backend + Firebase
+  const signUp = async (userData) => {
+    try {
+      const response = await authApi.register({
+        name: userData.name,
+        email: userData.email,
+        password: userData.password,
+      });
+
+      return {
+        success: true,
+        message: response.data?.message || "User registered successfully!",
+        data: response.data
+      };
+    } catch (error) {
+      console.error("❌ Registration error:", error);
+      const errorMessage =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        error.message ||
+        "Registration failed. Please check your details.";
+
+      return {
+        success: false,
+        error: errorMessage
+      };
+    }
+  };
+
+  // ✅ Sign out from Backend, Firebase, and localStorage
   const signOut = async () => {
     try {
-      await authApi.logout(); // optional if backend supports it
+      await authApi.logout();
     } catch {
-      console.warn('Logout API failed or not implemented.');
+      console.warn('Logout API failed or not reachable.');
     }
 
     try {
@@ -195,6 +134,10 @@ const signIn = async (credentials) => {
     localStorage.removeItem('isAuthenticated');
     localStorage.removeItem('user');
     localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('email');
+    localStorage.removeItem('name');
   };
 
   return (
@@ -204,7 +147,7 @@ const signIn = async (credentials) => {
   );
 };
 
-// Hook
+// Hook to consume AuthContext
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth must be used within AuthProvider');

@@ -1,27 +1,44 @@
 // src/pages/SignIn.jsx
 import React, { useState } from "react";
-import { Mail, Lock, Eye, EyeOff, Zap } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Mail, Lock, Eye, EyeOff, Zap, AlertCircle, Loader2 } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export const SignIn = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
 
-  const { signIn } = useAuth(); // ✅ get from AuthContext
+  const { signIn } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); // prevents reload
+    e.preventDefault();
+    setErrorMessage("");
+    setLoading(true);
+
     try {
-      const response = await signIn(formData); // call context logic
-      console.log("response is : ", response);
-      navigate("/");
+      const response = await signIn(formData);
+      if (response) {
+        console.log("Sign-in successful:", response);
+        navigate("/");
+      } else {
+        setErrorMessage("Invalid email or password. Please try again.");
+      }
     } catch (error) {
-      console.log("error fetching to sign in ", error);
+      console.error("Sign-in error:", error);
+      setErrorMessage(
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        error.message ||
+        "An error occurred while signing in."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -30,7 +47,7 @@ export const SignIn = () => {
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-8">
         {/* Logo */}
         <div className="flex items-center justify-center mb-8">
-          <div className="bg-teal-600 rounded-xl p-3 mr-3">
+          <div className="bg-teal-600 rounded-xl p-3 mr-3 shadow-md">
             <Zap className="w-8 h-8 text-white" />
           </div>
           <div>
@@ -44,11 +61,19 @@ export const SignIn = () => {
           Please enter your credentials to access your account
         </p>
 
-        {/* ✅ Wrap in <form> */}
-        <form onSubmit={handleSubmit}>
+        {/* Error Alert */}
+        {errorMessage && (
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3 text-red-700 text-sm">
+            <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-500" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Email */}
-          <div className="mb-4">
-            <label className="block text-gray-700 font-medium mb-2">
+          <div>
+            <label className="block text-gray-700 font-medium mb-1 text-sm">
               Email Address
             </label>
             <div className="relative">
@@ -60,15 +85,16 @@ export const SignIn = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, email: e.target.value })
                 }
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                 required
+                disabled={loading}
               />
             </div>
           </div>
 
           {/* Password */}
-          <div className="mb-4">
-            <label className="block text-gray-700 font-medium mb-2">
+          <div>
+            <label className="block text-gray-700 font-medium mb-1 text-sm">
               Password
             </label>
             <div className="relative">
@@ -80,13 +106,15 @@ export const SignIn = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, password: e.target.value })
                 }
-                className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="w-full pl-10 pr-12 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                 required
+                disabled={loading}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none cursor-pointer"
+                tabIndex={-1}
               >
                 {showPassword ? (
                   <EyeOff className="w-5 h-5" />
@@ -97,61 +125,51 @@ export const SignIn = () => {
             </div>
           </div>
 
-          {/* Remember me + Forgot password */}
-          {/* <div className="flex items-center justify-between mb-6">
-            <label className="flex items-center">
-              <input
-                type="checkbox"
-                checked={formData.remember}
-                onChange={(e) =>
-                  setFormData({ ...formData, remember: e.target.checked })
-                }
-                className="w-4 h-4 text-teal-600 border-gray-300 rounded focus:ring-teal-500"
-              />
-              <span className="ml-2 text-gray-700">Remember me</span>
-            </label>
-            <button
-              type="button"
-              className="text-teal-600 hover:text-teal-700 font-medium"
-            >
-              Forgot Password?
-            </button>
-          </div> */}
-
           {/* Submit button */}
           <button
             type="submit"
-            className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-lg transition duration-200 flex items-center justify-center"
+            disabled={loading}
+            className={`w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-lg transition duration-200 flex items-center justify-center shadow-md ${
+              loading ? "opacity-75 cursor-not-allowed" : "cursor-pointer"
+            }`}
           >
-            Sign In
-            <svg
-              className="w-5 h-5 ml-2"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M17 8l4 4m0 0l-4 4m4-4H3"
-              />
-            </svg>
+            {loading ? (
+              <>
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                Signing In...
+              </>
+            ) : (
+              <>
+                Sign In
+                <svg
+                  className="w-5 h-5 ml-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17 8l4 4m0 0l-4 4m4-4H3"
+                  />
+                </svg>
+              </>
+            )}
           </button>
         </form>
 
         {/* Switch to Sign Up */}
-        <p className="text-center text-gray-600 mt-6">
+        <p className="text-center text-gray-600 mt-6 text-sm">
           Don’t have an account?{" "}
-          <a
-            href="#/signup"
+          <Link
+            to="/signup"
             className="text-teal-600 hover:text-teal-700 font-semibold"
           >
             Sign up for free
-          </a>
+          </Link>
         </p>
       </div>
-
     </div>
   );
 };
