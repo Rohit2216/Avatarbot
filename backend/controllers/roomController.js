@@ -1013,7 +1013,7 @@
 //  deleteRoom,
 //  updateDeviceStates,
 //};
-	//
+//
 
 
 
@@ -1744,6 +1744,42 @@ const deleteRoom = async (req, res) => {
 //   }
 // };
 
+// const updateDeviceStates = async (req, res) => {
+//   const userId = req.user?.uid;
+//   const { roomId } = req.params;
+//   const { board_id, deviceName, state } = req.body;
+
+//   if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+//   try {
+//     const roomSnap = await db.ref(`users/${userId}/rooms/${roomId}`).once("value");
+//     if (!roomSnap.exists()) return res.status(404).json({ error: "Room not found" });
+
+//     const room = roomSnap.val();
+//     const board = room.boards.find(b => b.board_id === board_id);
+//     if (!board || !board.devices.includes(deviceName)) {
+//       return res.status(404).json({ error: "Device not found in room" });
+//     }
+
+//     const cmdRef = db.ref(`users/${userId}/${board_id}/${deviceName}`);
+//     const resRef = db.ref(`users/${userId}/${board_id}/${deviceName}_Res`);
+
+//     const oldState = (await cmdRef.once("value")).val();
+//     await cmdRef.set(state);
+
+//     res.json({ message: "Command sent", deviceName, state });
+
+//     setTimeout(async () => {
+//       const currentRes = (await resRef.once("value")).val();
+//       if (currentRes !== state) {
+//         await cmdRef.set(oldState);
+//       }
+//     }, 10000);
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ error: err.message });
+//   }
+// };
 const updateDeviceStates = async (req, res) => {
   const userId = req.user?.uid;
   const { roomId } = req.params;
@@ -1762,24 +1798,18 @@ const updateDeviceStates = async (req, res) => {
     }
 
     const cmdRef = db.ref(`users/${userId}/${board_id}/${deviceName}`);
-    const resRef = db.ref(`users/${userId}/${board_id}/${deviceName}_Res`);
 
-    const oldState = (await cmdRef.once("value")).val();
+    // Command update karein
     await cmdRef.set(state);
 
-    res.json({ message: "Command sent", deviceName, state });
-
-    setTimeout(async () => {
-      const currentRes = (await resRef.once("value")).val();
-      if (currentRes !== state) {
-        await cmdRef.set(oldState);
-      }
-    }, 10000);
+    // Immediate response bhejein
+    return res.json({ message: "Command sent", deviceName, state });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: err.message });
+    console.error("Device update error:", err);
+    return res.status(500).json({ error: err.message });
   }
 };
+
 
 // const updateDeviceStates = async (req, res) => {
 //   const userId = req.user?.uid;
